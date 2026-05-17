@@ -1,0 +1,16 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(wsl --status)",
+      "Bash(ls \"C:/Users/faisal/.claude/projects/c--Users-faisal-Desktop-qyvernOS/memory/\" 2>&1)",
+      "Read(//c/Users/faisal/.claude/projects/c--Users-faisal-Desktop-qyvernOS/memory/**)",
+      "Bash(wsl -d Ubuntu -- bash -c \"lsb_release -a 2>/dev/null; echo '---'; df -h / | tail -1; echo '---'; free -h | head -2\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"ls -la /dev/kvm 2>&1; echo '---egrep---'; egrep -c '\\(vmx|svm\\)' /proc/cpuinfo; echo '---kvm-ok---'; which kvm-ok 2>&1 || echo 'kvm-ok not installed'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"sudo -n apt-get update 2>&1 | tail -3; echo '---'; sudo -n true 2>&1 && echo 'passwordless-sudo: YES' || echo 'passwordless-sudo: NO'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"cd /mnt/c/Users/faisal/Desktop/qyvernOS && find scripts config -type f \\\\\\( -name '*.sh' -o -name '*.chroot' -o -name '*.list.chroot' -o -name '*.hook.chroot' \\\\\\) -exec sed -i 's/\\\\r$//' {} \\\\; && echo '--- structure ---' && find . -type f | sort && echo '--- line-endings check ---' && file scripts/*.sh config/hooks/normal/*.chroot && echo '--- parse check ---' && bash -n scripts/setup.sh && bash -n scripts/build.sh && bash -n scripts/run-qemu.sh && bash -n config/hooks/normal/0010-qyvernos-branding.hook.chroot && echo 'all scripts parse OK'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"sed -i 's/\\\\r$//' /mnt/c/Users/faisal/Desktop/qyvernOS/scripts/setup.sh && bash -n /mnt/c/Users/faisal/Desktop/qyvernOS/scripts/setup.sh && echo 'OK'\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"dpkg -l live-build | tail -1; echo '---'; lb config --help 2>&1 | grep -E -- '--mode|--distribution|--bootloader|--memtest|--archive-areas' | head -20\")",
+      "Bash(wsl -d Ubuntu -- bash -c \"sed -i 's/\\\\r$//' /mnt/c/Users/faisal/Desktop/qyvernOS/scripts/build.sh && bash -n /mnt/c/Users/faisal/Desktop/qyvernOS/scripts/build.sh && echo 'OK'; echo '---'; lb config --help 2>&1 | grep -E -- '--iso-application|--iso-publisher|--iso-volume|--apt-indices|--apt-recommends' | head -10\")"
+    ]
+  }
+}

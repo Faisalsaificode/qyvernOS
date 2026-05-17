@@ -1,0 +1,42 @@
+# qyvernOS — package selection
+# Phase 2 ships a minimal bootable image with a TTY only.
+# Phase 3 will add Hyprland + the desktop stack (commented out below).
+
+# --- Base system essentials ---
+ubuntu-standard
+linux-generic
+casper
+discover
+laptop-detect
+os-prober
+network-manager
+net-tools
+wireless-tools
+wpasupplicant
+locales
+sudo
+nano
+vim-tiny
+curl
+wget
+ca-certificates
+htop
+git
+
+# --- Phase 3 (uncomment when ready) ---
+# hyprland
+# waybar
+# wofi
+# kitty
+# sddm
+# xdg-desktop-portal-hyprland
+# polkit-kde-agent-1
+# pipewire pipewire-pulse wireplumber
+# brightnessctl
+# pamixer
+# grim slurp
+# swaybg
+# thunar thunar-volman gvfs
+# firefox
+# fonts-jetbrains-mono fonts-noto fonts-font-awesome
+# papirus-icon-theme

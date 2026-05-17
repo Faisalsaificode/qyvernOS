@@ -1,0 +1,34 @@
+#!/usr/bin/env bash
+# qyvernOS — branding hook (runs inside the chroot during build)
+set -e
+
+echo "[hook] Applying qyvernOS branding..."
+
+# Hostname + pretty name
+echo "qyvernos" > /etc/hostname
+cat > /etc/os-release <<'EOF'
+PRETTY_NAME="qyvernOS 0.1.0-alpha (Obsidian Ember)"
+NAME="qyvernOS"
+VERSION_ID="0.1.0-alpha"
+VERSION="0.1.0-alpha (Obsidian Ember)"
+VERSION_CODENAME=obsidian-ember
+ID=qyvernos
+ID_LIKE=ubuntu
+HOME_URL="https://qyvernos.local/"
+SUPPORT_URL="https://qyvernos.local/"
+BUG_REPORT_URL="https://qyvernos.local/"
+UBUNTU_CODENAME=noble
+EOF
+
+# /etc/issue (TTY login banner)
+cat > /etc/issue <<'EOF'
+
+      ╱╲      qyvernOS  \l
+     ╱  ╲     Obsidian Ember — 0.1.0-alpha
+    ╱ ╳╳ ╲    \n.\o on \l
+   ╱______╲
+
+EOF
+cp /etc/issue /etc/issue.net
+
+echo "[hook] Branding applied."
