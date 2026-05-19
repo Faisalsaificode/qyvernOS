@@ -1,0 +1,78 @@
+// qyvernOS — Plymouth boot splash script (Obsidian Ember)
+// Renders dark obsidian background, pulsing wyvern logo, amber progress dots.
+
+Window.SetBackgroundTopColor(0.039, 0.055, 0.078);     // #0a0e14
+Window.SetBackgroundBottomColor(0.016, 0.024, 0.031);  // #040609
+
+// --- Logo ---------------------------------------------------------------
+logo.image = Image("logo.png");
+logo.sprite = Sprite(logo.image);
+logo.x = Window.GetWidth()  / 2 - logo.image.GetWidth()  / 2;
+logo.y = Window.GetHeight() / 2 - logo.image.GetHeight() / 2 - 40;
+logo.sprite.SetPosition(logo.x, logo.y, 1);
+logo.alpha = 0.9;
+logo.dir = -1;
+
+// --- Progress dots ------------------------------------------------------
+dots_count = 8;
+dot_image  = Image("dot.png");
+dot_w      = dot_image.GetWidth();
+dot_gap    = 14;
+dot_total  = dots_count * dot_w + (dots_count - 1) * dot_gap;
+dot_y      = logo.y + logo.image.GetHeight() + 56;
+dots       = [];
+for (i = 0; i < dots_count; i++) {
+    dots[i] = Sprite(dot_image);
+    dots[i].SetX(Window.GetWidth() / 2 - dot_total / 2 + i * (dot_w + dot_gap));
+    dots[i].SetY(dot_y);
+    dots[i].SetOpacity(0.2);
+}
+dot_phase = 0;
+
+// --- Tick refresh function ----------------------------------------------
+fun refresh() {
+    // Pulse the logo opacity 0.55 ↔ 1.0 to feel alive.
+    logo.alpha += logo.dir * 0.012;
+    if (logo.alpha < 0.55) { logo.alpha = 0.55; logo.dir =  1; }
+    if (logo.alpha > 1.00) { logo.alpha = 1.00; logo.dir = -1; }
+    logo.sprite.SetOpacity(logo.alpha);
+
+    // Animate the dot strip — running highlight.
+    dot_phase++;
+    if (dot_phase >= dots_count * 6) dot_phase = 0;
+    head = (dot_phase / 6);
+    for (i = 0; i < dots_count; i++) {
+        d = (head - i + dots_count) % dots_count;
+        op = 0.2;
+        if (d == 0) op = 1.0;
+        else if (d == 1) op = 0.7;
+        else if (d == 2) op = 0.45;
+        dots[i].SetOpacity(op);
+    }
+}
+
+Plymouth.SetRefreshFunction(refresh);
+
+// --- Password prompt (LUKS / disk unlock) -------------------------------
+fun display_password_callback(prompt, bullets) {
+    if (!global.prompt_box) {
+        global.prompt_box.image = Image.Text(prompt, 1.0, 0.62, 0.23, 1.0,
+                                             "JetBrains Mono 14");
+        global.prompt_box.sprite = Sprite(global.prompt_box.image);
+        global.prompt_box.sprite.SetX(Window.GetWidth()/2 - global.prompt_box.image.GetWidth()/2);
+        global.prompt_box.sprite.SetY(dot_y + 40);
+    }
+}
+Plymouth.SetDisplayPasswordFunction(display_password_callback);
+
+fun display_normal_callback() { }
+Plymouth.SetDisplayNormalFunction(display_normal_callback);
+
+// --- Message function ---------------------------------------------------
+fun message_callback(text) {
+    msg_image  = Image.Text(text, 0.71, 0.71, 0.71, 1.0, "JetBrains Mono 11");
+    msg_sprite = Sprite(msg_image);
+    msg_sprite.SetX(Window.GetWidth()/2 - msg_image.GetWidth()/2);
+    msg_sprite.SetY(Window.GetHeight() - 60);
+}
+Plymouth.SetMessageFunction(message_callback);

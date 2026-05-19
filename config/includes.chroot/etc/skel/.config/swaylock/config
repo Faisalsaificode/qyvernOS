@@ -1,0 +1,40 @@
+## qyvernOS — Swaylock: Obsidian Ember lock screen
+
+image=/usr/share/backgrounds/qyvernos/obsidian-ember.png
+scaling=fill
+indicator-radius=110
+indicator-thickness=10
+indicator-idle-visible
+
+font=JetBrains Mono
+font-size=22
+
+# Colors (all <RRGGBBAA>)
+color=0a0e14
+inside-color=0a0e14d9
+inside-clear-color=0a0e14d9
+inside-caps-lock-color=0a0e14d9
+inside-ver-color=0a0e14d9
+inside-wrong-color=0a0e14d9
+
+ring-color=ff9e3b
+ring-clear-color=ffb564
+ring-caps-lock-color=ffb564
+ring-ver-color=ffb564
+ring-wrong-color=e85c5c
+
+key-hl-color=ffb564
+bs-hl-color=e85c5c
+
+text-color=ffb564
+text-clear-color=ffb564
+text-caps-lock-color=ffb564
+text-ver-color=ffb564
+text-wrong-color=e85c5c
+
+separator-color=00000000
+line-color=00000000
+line-clear-color=00000000
+line-caps-lock-color=00000000
+line-ver-color=00000000
+line-wrong-color=00000000

@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=qyvernOS Welcome
+Comment=First-run welcome window
+Exec=/usr/local/bin/qyvernos-welcome
+Icon=/usr/share/icons/qyvernos/qyvernos-logo-128.png
+Terminal=false
+X-GNOME-Autostart-enabled=true

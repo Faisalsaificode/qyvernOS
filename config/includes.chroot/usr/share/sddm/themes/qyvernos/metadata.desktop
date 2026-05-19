@@ -1,0 +1,15 @@
+[SddmGreeterTheme]
+Name=qyvernOS
+Description=Obsidian Ember login screen
+Author=qyvernOS Project
+Copyright=qyvernOS Project
+License=MIT
+Type=sddm-theme
+Version=0.1
+Website=https://qyvernos.local/
+Screenshot=preview.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Theme-Id=qyvernos
+Theme-API=2.0

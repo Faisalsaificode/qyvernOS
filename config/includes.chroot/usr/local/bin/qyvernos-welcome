@@ -1,0 +1,302 @@
+#!/usr/bin/env python3
+"""qyvernOS Welcome — first-run greeter.
+
+Shows on first login; user can disable via checkbox. Provides quick access to
+installer, settings, terminal, and a short tour.
+"""
+
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import gi
+gi.require_version("Gtk", "3.0")
+from gi.repository import Gtk, Gdk, GdkPixbuf, GLib  # noqa: E402
+
+
+FLAG = Path.home() / ".config" / "qyvernos" / "welcome-disabled"
+LOGO = "/usr/share/icons/qyvernos/qyvernos-logo-128.png"
+WALL = "/usr/share/backgrounds/qyvernos/obsidian-ember.png"
+
+
+CSS = b"""
+window.welcome {
+    background-image: url("file:///usr/share/backgrounds/qyvernos/obsidian-ember.png");
+    background-size: cover;
+    background-position: center;
+    color: #e6e6e6;
+}
+.glass {
+    background-color: rgba(10, 14, 20, 0.78);
+    border: 1px solid rgba(255, 158, 59, 0.45);
+    border-radius: 14px;
+    padding: 28px;
+}
+.title {
+    color: #ff9e3b;
+    font-size: 30px;
+    font-weight: bold;
+}
+.subtitle {
+    color: #c0c0c0;
+    font-size: 13px;
+}
+.tagline {
+    color: #b6b6b6;
+    font-size: 12px;
+    font-style: italic;
+}
+.section-title {
+    color: #ffb564;
+    font-size: 13px;
+    font-weight: bold;
+    margin-top: 12px;
+    margin-bottom: 6px;
+}
+.tile {
+    background-color: rgba(255, 158, 59, 0.06);
+    border: 1px solid rgba(255, 158, 59, 0.25);
+    border-radius: 10px;
+    padding: 14px;
+    color: #e6e6e6;
+}
+.tile:hover {
+    background-color: rgba(255, 158, 59, 0.18);
+    border-color: rgba(255, 158, 59, 0.65);
+}
+.tile-primary {
+    background-color: #ff9e3b;
+    border: 1px solid #ffb564;
+    color: #0a0e14;
+    font-weight: bold;
+}
+.tile-primary:hover {
+    background-color: #ffb564;
+}
+.tile-title { font-size: 14px; font-weight: bold; }
+.tile-desc  { font-size: 11px; color: #b6b6b6; }
+.tile-primary .tile-desc { color: rgba(10,14,20,0.75); }
+checkbutton { color: #b6b6b6; font-size: 11px; }
+"""
+
+
+def have(cmd):
+    """Is `cmd` on PATH?"""
+    from shutil import which
+    return which(cmd) is not None
+
+
+def launch(args):
+    try:
+        subprocess.Popen(args, start_new_session=True)
+    except Exception as e:
+        print(f"[welcome] launch failed: {args}: {e}", file=sys.stderr)
+
+
+class Tile(Gtk.Button):
+    def __init__(self, title, desc, on_click, primary=False):
+        super().__init__()
+        self.set_relief(Gtk.ReliefStyle.NONE)
+        ctx = self.get_style_context()
+        ctx.add_class("tile")
+        if primary:
+            ctx.add_class("tile-primary")
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        t = Gtk.Label(label=title, xalign=0)
+        t.get_style_context().add_class("tile-title")
+        d = Gtk.Label(label=desc, xalign=0)
+        d.get_style_context().add_class("tile-desc")
+        d.set_line_wrap(True)
+        d.set_max_width_chars(36)
+        box.pack_start(t, False, False, 0)
+        box.pack_start(d, False, False, 0)
+        self.add(box)
+        self.connect("clicked", lambda *_: on_click())
+
+
+class WelcomeWindow(Gtk.Window):
+    def __init__(self):
+        super().__init__(title="Welcome to qyvernOS")
+        self.set_default_size(820, 560)
+        self.set_position(Gtk.WindowPosition.CENTER)
+        self.set_resizable(False)
+        self.get_style_context().add_class("welcome")
+        self.connect("destroy", Gtk.main_quit)
+
+        root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        root.set_margin_top(36); root.set_margin_bottom(28)
+        root.set_margin_start(36); root.set_margin_end(36)
+
+        # Glass card
+        card = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=14)
+        card.get_style_context().add_class("glass")
+
+        # Header — logo + title
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=18)
+        if os.path.exists(LOGO):
+            pixbuf = GdkPixbuf.Pixbuf.new_from_file_at_scale(LOGO, 96, 96, True)
+            img = Gtk.Image.new_from_pixbuf(pixbuf)
+            header.pack_start(img, False, False, 0)
+
+        title_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        t = Gtk.Label(label="Welcome to qyvernOS", xalign=0)
+        t.get_style_context().add_class("title")
+        s = Gtk.Label(label="Obsidian Ember — running live from your USB / ISO", xalign=0)
+        s.get_style_context().add_class("subtitle")
+        tag = Gtk.Label(
+            label='"A non-traditional Linux for those who prefer a little dragonfire."',
+            xalign=0,
+        )
+        tag.get_style_context().add_class("tagline")
+        title_box.pack_start(t, False, False, 0)
+        title_box.pack_start(s, False, False, 0)
+        title_box.pack_start(tag, False, False, 4)
+        header.pack_start(title_box, True, True, 0)
+        card.pack_start(header, False, False, 0)
+
+        # Section: Get started
+        gs = Gtk.Label(label="GET STARTED", xalign=0)
+        gs.get_style_context().add_class("section-title")
+        card.pack_start(gs, False, False, 0)
+
+        grid1 = Gtk.Grid(column_spacing=10, row_spacing=10,
+                         column_homogeneous=True)
+        install = Tile(
+            "Install qyvernOS",
+            "Set up qyvernOS on your hard drive with the Calamares installer.",
+            self.on_install, primary=True,
+        )
+        tour = Tile(
+            "Keyboard shortcuts",
+            "Super, Super+Return, Super+E, cube, scale — the full cheat sheet.",
+            self.on_tour,
+        )
+        grid1.attach(install, 0, 0, 1, 1)
+        grid1.attach(tour,    1, 0, 1, 1)
+        card.pack_start(grid1, False, False, 0)
+
+        # Section: Customize
+        cs = Gtk.Label(label="CUSTOMIZE", xalign=0)
+        cs.get_style_context().add_class("section-title")
+        card.pack_start(cs, False, False, 0)
+
+        grid2 = Gtk.Grid(column_spacing=10, row_spacing=10,
+                         column_homogeneous=True)
+        settings = Tile(
+            "System Settings",
+            "Display, keyboard, mouse, power, appearance.",
+            lambda: launch(["xfce4-settings-manager"]),
+        )
+        appearance = Tile(
+            "Themes & icons",
+            "Pick your GTK theme, icons, cursor, and fonts.",
+            lambda: launch(["lxappearance"]),
+        )
+        net = Tile(
+            "Network",
+            "Connect to Wi-Fi, VPN, or edit existing connections.",
+            lambda: launch(["nm-connection-editor"]),
+        )
+        terminal = Tile(
+            "Open Terminal",
+            "Launch Kitty for command-line work.",
+            lambda: launch(["kitty"]),
+        )
+        grid2.attach(settings,   0, 0, 1, 1)
+        grid2.attach(appearance, 1, 0, 1, 1)
+        grid2.attach(net,        0, 1, 1, 1)
+        grid2.attach(terminal,   1, 1, 1, 1)
+        card.pack_start(grid2, False, False, 0)
+
+        # Bottom — dont-show-again + close
+        bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        bottom.set_margin_top(14)
+        self.cb = Gtk.CheckButton(label="Don't show this on next login")
+        bottom.pack_start(self.cb, True, True, 0)
+        close = Gtk.Button(label="Close")
+        close.connect("clicked", self.on_close)
+        bottom.pack_start(close, False, False, 0)
+        card.pack_start(bottom, False, False, 0)
+
+        root.pack_start(card, True, True, 0)
+        self.add(root)
+
+    def on_install(self):
+        # Calamares wants root. pkexec prompts for the user's password.
+        if have("calamares"):
+            launch(["pkexec", "calamares"])
+        else:
+            self.show_message("Installer not available",
+                              "Calamares is not installed in this build.")
+
+    def on_tour(self):
+        self.show_message(
+            "Keyboard shortcuts",
+            "<b>Apps</b>\n"
+            "  Super              wofi launcher\n"
+            "  Super + Return     kitty terminal\n"
+            "  Super + F          Thunar files\n"
+            "  Super + B          Falkon browser\n"
+            "  Super + T          Mousepad editor\n"
+            "  Super + C          Calculator\n"
+            "  Super + I          Settings\n"
+            "  Super + A          Audio mixer\n\n"
+            "<b>Windows &amp; workspaces</b>\n"
+            "  Super + E          Workspace overview (expo)\n"
+            "  Super + Tab        Window picker (scale)\n"
+            "  Super + ←→↑↓       Switch workspace\n"
+            "  Super + M / N / F11  Maximize / minimize / fullscreen\n\n"
+            "<b>System</b>\n"
+            "  Super + V          Clipboard history\n"
+            "  Super + Esc        Power menu\n"
+            "  Super + Shift + L  Lock screen\n"
+            "  PrintScreen        Screenshot to ~/Pictures\n"
+            "  Super + PrintScreen  Region to clipboard\n\n"
+            "<b>Effects</b>\n"
+            "  Ctrl + Alt + drag  3D desktop cube",
+        )
+
+    def show_message(self, title, body):
+        d = Gtk.Dialog(title=title, transient_for=self, modal=True)
+        d.add_button("OK", Gtk.ResponseType.OK)
+        d.set_default_size(520, 200)
+        content = d.get_content_area()
+        content.set_margin_top(14); content.set_margin_bottom(14)
+        content.set_margin_start(18); content.set_margin_end(18)
+        lbl = Gtk.Label()
+        lbl.set_markup(body)
+        lbl.set_xalign(0)
+        lbl.set_line_wrap(True)
+        content.pack_start(lbl, True, True, 0)
+        d.show_all()
+        d.run()
+        d.destroy()
+
+    def on_close(self, *_):
+        if self.cb.get_active():
+            FLAG.parent.mkdir(parents=True, exist_ok=True)
+            FLAG.touch()
+        Gtk.main_quit()
+
+
+def main():
+    if FLAG.exists() and "--force" not in sys.argv:
+        return 0
+
+    css_provider = Gtk.CssProvider()
+    css_provider.load_from_data(CSS)
+    Gtk.StyleContext.add_provider_for_screen(
+        Gdk.Screen.get_default(),
+        css_provider,
+        Gtk.STYLE_PROVIDER_PRIORITY_USER,
+    )
+
+    win = WelcomeWindow()
+    win.show_all()
+    Gtk.main()
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# qyvernOS — copy skel into the casper live user's home and fix ownership.
+# At chroot build time the `ubuntu` user doesn't exist yet (casper creates it
+# at live-boot), so we drop a oneshot service that runs once at first boot to
+# rsync /etc/skel into ~ubuntu and chown it.
+set -e
+
+cat > /etc/systemd/system/qyvernos-firstboot.service <<'EOF'
+[Unit]
+Description=qyvernOS first-boot user setup
+After=multi-user.target
+ConditionPathExists=!/var/lib/qyvernos/firstboot-done
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/qyvernos-firstboot
+RemainAfterExit=true
+
+[Install]
+WantedBy=multi-user.target
+EOF
+
+cat > /usr/local/sbin/qyvernos-firstboot <<'EOF'
+#!/usr/bin/env bash
+set -e
+mkdir -p /var/lib/qyvernos
+
+# Casper sets up the live user as `ubuntu` by default.
+TARGET_USER="${TARGET_USER:-ubuntu}"
+if id "$TARGET_USER" >/dev/null 2>&1; then
+  HOME_DIR="$(getent passwd "$TARGET_USER" | cut -d: -f6)"
+  if [[ -d /etc/skel && -d "$HOME_DIR" ]]; then
+    cp -rn /etc/skel/. "$HOME_DIR/"
+    # Ensure dotfiles for our user-mode services land in the user's home.
+    mkdir -p "$HOME_DIR/Pictures" "$HOME_DIR/Documents" "$HOME_DIR/Downloads"
+    chown -R "$TARGET_USER:$TARGET_USER" "$HOME_DIR"
+  fi
+
+  # Apply dark theme + Papirus icons via gsettings for the target user.
+  sudo -u "$TARGET_USER" -- dbus-run-session -- bash -c '
+    gsettings set org.gnome.desktop.interface gtk-theme "Adwaita-dark" || true
+    gsettings set org.gnome.desktop.interface icon-theme "Papirus-Dark" || true
+    gsettings set org.gnome.desktop.interface cursor-theme "Adwaita" || true
+    gsettings set org.gnome.desktop.interface color-scheme "prefer-dark" || true
+    gsettings set org.gnome.desktop.interface font-name "JetBrains Mono 10" || true
+  ' >/dev/null 2>&1 || true
+fi
+
+touch /var/lib/qyvernos/firstboot-done
+EOF
+chmod 0755 /usr/local/sbin/qyvernos-firstboot
+
+systemctl enable qyvernos-firstboot.service 2>/dev/null || true
+
+echo "[hook] Firstboot service installed."

@@ -1,0 +1,36 @@
+/* qyvernOS — wlogout power menu */
+
+* {
+    font-family: "JetBrains Mono";
+    background-image: none;
+    box-shadow: none;
+}
+
+window {
+    background-color: rgba(10, 14, 20, 0.85);
+}
+
+button {
+    color: #e6e6e6;
+    background-color: rgba(10, 14, 20, 0.6);
+    border: 2px solid #ff9e3b;
+    border-radius: 14px;
+    margin: 14px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: 22%;
+    font-size: 16px;
+}
+
+button:hover,
+button:focus {
+    color: #0a0e14;
+    background-color: #ff9e3b;
+    border-color: #ffb564;
+}
+
+#lock     { background-image: image(url("/usr/share/wlogout/icons/lock.png")); }
+#logout   { background-image: image(url("/usr/share/wlogout/icons/logout.png")); }
+#suspend  { background-image: image(url("/usr/share/wlogout/icons/suspend.png")); }
+#reboot   { background-image: image(url("/usr/share/wlogout/icons/reboot.png")); }
+#shutdown { background-image: image(url("/usr/share/wlogout/icons/shutdown.png")); }

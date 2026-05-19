@@ -1,15 +1,12 @@
 # qyvernOS — package selection
-# Phase 2 ships a minimal bootable image with a TTY only.
-# Phase 3 will add Hyprland + the desktop stack (commented out below).
+# (Core: kernel, casper, grub, plymouth are auto-added by build.sh.)
 
-# --- Base system essentials ---
-ubuntu-standard
-linux-generic
-casper
+# --- Base system + networking ---
 discover
 laptop-detect
 os-prober
 network-manager
+network-manager-gnome
 net-tools
 wireless-tools
 wpasupplicant
@@ -23,20 +20,77 @@ ca-certificates
 htop
 git
 
-# --- Phase 3 (uncomment when ready) ---
-# hyprland
-# waybar
-# wofi
-# kitty
-# sddm
-# xdg-desktop-portal-hyprland
-# polkit-kde-agent-1
-# pipewire pipewire-pulse wireplumber
-# brightnessctl
-# pamixer
-# grim slurp
-# swaybg
-# thunar thunar-volman gvfs
-# firefox
-# fonts-jetbrains-mono fonts-noto fonts-font-awesome
-# papirus-icon-theme
+# --- Display manager + Wayland compositor ---
+sddm
+wayfire
+wf-shell
+xdg-desktop-portal-wlr
+xdg-desktop-portal-gtk
+
+# --- Status bar / taskbar / desktop services ---
+waybar
+mako-notifier
+swaylock
+wlogout
+cliphist
+swaybg
+xfce4-settings
+xfce4-power-manager
+lxappearance
+
+# --- Audio (PipeWire) + GUI mixer ---
+pipewire
+pipewire-pulse
+pipewire-alsa
+wireplumber
+pamixer
+pavucontrol
+
+# --- Bluetooth ---
+bluez
+blueman
+
+# --- Wayland utilities ---
+wofi
+grim
+slurp
+wl-clipboard
+brightnessctl
+polkit-kde-agent-1
+flameshot
+
+# --- File manager + tools ---
+thunar
+thunar-volman
+gvfs
+gvfs-backends
+file-roller
+
+# --- Apps (real debs, no snaps) ---
+falkon
+kitty
+mousepad
+imv
+mpv
+gnome-calculator
+gnome-disk-utility
+gnome-system-monitor
+eog
+
+# --- Calamares installer + qyvernOS welcome app ---
+calamares
+calamares-settings-debian
+python3-gi
+gir1.2-gtk-3.0
+
+# --- Fonts + icons ---
+fonts-jetbrains-mono
+fonts-noto
+fonts-noto-color-emoji
+fonts-font-awesome
+papirus-icon-theme
+adwaita-icon-theme
+
+# --- Mesa + GL ---
+mesa-utils
+libgl1-mesa-dri

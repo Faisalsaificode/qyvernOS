@@ -1,0 +1,60 @@
+#!/usr/bin/env bash
+# qyvernOS — hide developer / housekeeping .desktop entries from the user-
+# visible app menu. These apps stay installed and runnable from the CLI;
+# they're just hidden from wofi/wf-shell/waybar app menus to avoid clutter.
+set -e
+
+HIDE=(
+  # Thunar utility helpers — bulk rename, mount dialogs etc.
+  thunar-bulk-rename
+  thunar-settings
+  thunar-volman-settings
+
+  # TeX info viewer — TeX docs only, not useful here
+  info
+
+  # SDDM avatar dialog
+  org.kde.kuserfeedback-console
+  kuserfeedback-console
+
+  # Plymouth & X test utilities
+  ckbcomp
+  qv4l2
+  qvidcap
+  bssh
+  bvnc
+  avahi-discover
+
+  # Server/headless utilities sometimes pulled in by deps
+  vim.tiny
+  vim
+  htop
+  nm-connection-editor
+
+  # XFCE4 individual setting dialogs — keep settings-manager visible only
+  xfce4-appearance-settings
+  xfce4-display-settings
+  xfce4-keyboard-settings
+  xfce4-mouse-settings
+  xfce4-mime-settings
+  xfce4-session-settings
+  xfce4-color-settings
+  xfce4-accessibility-settings
+  xfce4-power-manager-settings
+)
+
+for entry in "${HIDE[@]}"; do
+  for path in /usr/share/applications/"$entry".desktop \
+              /usr/share/applications/"${entry}.desktop"; do
+    [[ -f "$path" ]] || continue
+    if ! grep -q '^NoDisplay=true' "$path"; then
+      echo 'NoDisplay=true' >> "$path"
+    fi
+  done
+done
+
+# Update the icon cache (cheap, ignore failure)
+update-desktop-database -q /usr/share/applications/ 2>/dev/null || true
+gtk-update-icon-cache -t /usr/share/icons/hicolor/ 2>/dev/null || true
+
+echo "[hook] App menu cleanup applied."

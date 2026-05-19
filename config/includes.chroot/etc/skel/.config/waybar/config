@@ -1,0 +1,98 @@
+{
+    "layer": "top",
+    "position": "bottom",
+    "height": 38,
+    "spacing": 6,
+    "margin-top": 0,
+    "margin-bottom": 0,
+    "margin-left": 0,
+    "margin-right": 0,
+
+    "modules-left": [
+        "custom/launcher",
+        "custom/sep",
+        "custom/kitty",
+        "custom/files",
+        "custom/browser",
+        "custom/settings",
+        "custom/sep"
+    ],
+    "modules-center": [
+        "wlr/workspaces",
+        "wlr/taskbar"
+    ],
+    "modules-right": [
+        "tray",
+        "custom/sep",
+        "pulseaudio",
+        "network",
+        "battery",
+        "clock",
+        "custom/power"
+    ],
+
+    "custom/launcher": {
+        "format": "qyvernOS",
+        "tooltip": false,
+        "on-click": "wofi --show drun"
+    },
+    "custom/sep": {
+        "format": "│",
+        "tooltip": false
+    },
+    "custom/kitty":    { "format": "term",     "tooltip": false, "on-click": "kitty" },
+    "custom/files":    { "format": "files",    "tooltip": false, "on-click": "thunar" },
+    "custom/browser":  { "format": "browser",  "tooltip": false, "on-click": "falkon" },
+    "custom/settings": { "format": "settings", "tooltip": false, "on-click": "xfce4-settings-manager" },
+    "custom/power":    { "format": "⏻",        "tooltip": false, "on-click": "wlogout -b 5" },
+
+    "wlr/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "sort-by-number": true,
+        "all-outputs": true
+    },
+
+    "wlr/taskbar": {
+        "format": "{icon} {title}",
+        "icon-size": 18,
+        "tooltip-format": "{title}",
+        "on-click": "activate",
+        "on-click-middle": "close",
+        "on-click-right": "minimize",
+        "ignore-list": ["waybar", "wf-background"]
+    },
+
+    "tray": {
+        "icon-size": 18,
+        "spacing": 8
+    },
+
+    "pulseaudio": {
+        "format": "vol {volume}%",
+        "format-muted": "muted",
+        "on-click": "pavucontrol",
+        "on-click-right": "pamixer -t",
+        "scroll-step": 5
+    },
+
+    "network": {
+        "format-wifi": "wifi {signalStrength}%",
+        "format-ethernet": "eth",
+        "format-disconnected": "offline",
+        "tooltip-format": "{ifname}: {ipaddr}",
+        "on-click": "nm-connection-editor"
+    },
+
+    "battery": {
+        "format": "bat {capacity}%",
+        "format-charging": "chg {capacity}%",
+        "format-plugged": "plug {capacity}%",
+        "states": { "warning": 30, "critical": 15 }
+    },
+
+    "clock": {
+        "format": "{:%a %b %d  %H:%M}",
+        "tooltip-format": "<big>{:%Y %B}</big>\n<tt><small>{calendar}</small></tt>"
+    }
+}

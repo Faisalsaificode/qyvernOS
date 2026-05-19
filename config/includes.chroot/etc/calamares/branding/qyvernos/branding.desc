@@ -1,0 +1,35 @@
+---
+componentName: qyvernos
+
+welcomeStyleCalamares: true
+welcomeExpandingLogo: true
+
+windowExpanding: normal
+windowSize:      900px,600px
+windowPlacement: center
+
+strings:
+    productName:         qyvernOS
+    shortProductName:    qyvernOS
+    version:             0.1.0-alpha
+    shortVersion:        0.1.0
+    versionedName:       qyvernOS 0.1.0-alpha (Obsidian Ember)
+    shortVersionedName:  qyvernOS 0.1.0
+    bootloaderEntryName: qyvernOS
+    productUrl:          https://qyvernos.local/
+    supportUrl:          https://qyvernos.local/
+    knownIssuesUrl:      https://qyvernos.local/
+    releaseNotesUrl:     https://qyvernos.local/
+
+images:
+    productLogo:         "/usr/share/icons/qyvernos/qyvernos-logo-256.png"
+    productIcon:         "/usr/share/icons/qyvernos/qyvernos-logo-256.png"
+    productWelcome:      "/usr/share/icons/qyvernos/qyvernos-logo-256.png"
+
+slideshow: "show.qml"
+
+style:
+    sidebarBackground:    "#0a0e14"
+    sidebarText:          "#e6e6e6"
+    sidebarTextSelect:    "#ff9e3b"
+    sidebarTextHighlight: "#ffb564"

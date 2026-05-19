@@ -1,0 +1,32 @@
+## qyvernOS — Mako notifications: Obsidian Ember
+
+font=JetBrains Mono 11
+background-color=#0a0e14e6
+text-color=#e6e6e6
+border-color=#ff9e3b
+border-size=2
+border-radius=10
+padding=12,16
+margin=8
+max-icon-size=48
+icon-path=/usr/share/icons/Papirus-Dark:/usr/share/icons/hicolor
+
+default-timeout=5000
+ignore-timeout=0
+group-by=app-name
+sort=-time
+
+anchor=top-right
+width=380
+height=120
+layer=overlay
+markup=1
+
+[urgency=low]
+border-color=#79c987
+default-timeout=3000
+
+[urgency=high]
+border-color=#e85c5c
+text-color=#ffb564
+default-timeout=0

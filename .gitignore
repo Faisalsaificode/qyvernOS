@@ -2,3 +2,4 @@ out/
 *.iso
 *.log
 .cache/
+.claude

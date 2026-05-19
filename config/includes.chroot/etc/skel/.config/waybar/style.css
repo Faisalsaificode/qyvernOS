@@ -1,0 +1,141 @@
+/* qyvernOS — Waybar: Obsidian Ember */
+
+* {
+    font-family: "JetBrains Mono", "Noto Sans", sans-serif;
+    font-size: 12px;
+    min-height: 0;
+}
+
+window#waybar {
+    background-color: rgba(10, 14, 20, 0.88);
+    border-top: 1px solid rgba(255, 158, 59, 0.55);
+    color: #e6e6e6;
+    transition: background-color 0.3s;
+}
+
+#workspaces {
+    background-color: transparent;
+    padding: 0 6px;
+}
+
+#workspaces button {
+    padding: 2px 9px;
+    margin: 4px 2px;
+    color: #888;
+    background-color: rgba(255, 158, 59, 0.06);
+    border: 1px solid transparent;
+    border-radius: 6px;
+}
+#workspaces button:hover {
+    background-color: rgba(255, 158, 59, 0.18);
+    color: #ffb564;
+}
+#workspaces button.active {
+    color: #0a0e14;
+    background-color: #ff9e3b;
+    border-color: #ffb564;
+}
+
+#taskbar {
+    background-color: transparent;
+    padding: 0 4px;
+}
+#taskbar button {
+    padding: 0 10px;
+    margin: 5px 2px;
+    color: #e6e6e6;
+    background-color: rgba(255, 158, 59, 0.05);
+    border-radius: 6px;
+    border: 1px solid transparent;
+}
+#taskbar button:hover {
+    background-color: rgba(255, 158, 59, 0.20);
+}
+#taskbar button.active {
+    background-color: rgba(255, 158, 59, 0.32);
+    border-color: rgba(255, 158, 59, 0.65);
+    color: #ffb564;
+}
+
+#custom-launcher {
+    color: #0a0e14;
+    background-color: #ff9e3b;
+    padding: 0 14px;
+    margin: 5px 4px 5px 8px;
+    border-radius: 6px;
+    font-weight: bold;
+}
+#custom-launcher:hover {
+    background-color: #ffb564;
+}
+
+#custom-kitty,
+#custom-files,
+#custom-browser,
+#custom-settings {
+    color: #e6e6e6;
+    padding: 0 10px;
+    margin: 5px 2px;
+    background-color: rgba(255, 158, 59, 0.08);
+    border-radius: 6px;
+}
+#custom-kitty:hover,
+#custom-files:hover,
+#custom-browser:hover,
+#custom-settings:hover {
+    background-color: rgba(255, 158, 59, 0.22);
+    color: #ffb564;
+}
+
+#custom-sep {
+    color: rgba(255, 158, 59, 0.35);
+    padding: 0 2px;
+}
+
+#custom-power {
+    color: #ff9e3b;
+    padding: 0 14px;
+    margin: 5px 8px 5px 2px;
+    border-radius: 6px;
+    background-color: rgba(255, 158, 59, 0.10);
+    font-size: 16px;
+}
+#custom-power:hover {
+    background-color: #e85c5c;
+    color: #0a0e14;
+}
+
+#clock,
+#pulseaudio,
+#network,
+#battery {
+    padding: 0 10px;
+    margin: 5px 1px;
+    color: #e6e6e6;
+    background-color: rgba(255, 158, 59, 0.06);
+    border-radius: 6px;
+}
+
+#clock { color: #ffb564; }
+
+#pulseaudio.muted   { color: #888; }
+#network.disconnected { color: #e85c5c; }
+#battery.warning    { color: #ffb564; }
+#battery.critical   { color: #e85c5c; }
+
+#tray {
+    padding: 0 6px;
+    margin: 5px 0;
+}
+#tray > .passive { -gtk-icon-effect: dim; }
+#tray > .needs-attention {
+    -gtk-icon-effect: highlight;
+    background-color: rgba(255, 158, 59, 0.25);
+}
+
+tooltip {
+    background: #0a0e14;
+    border: 1px solid #ff9e3b;
+    color: #e6e6e6;
+    border-radius: 6px;
+}

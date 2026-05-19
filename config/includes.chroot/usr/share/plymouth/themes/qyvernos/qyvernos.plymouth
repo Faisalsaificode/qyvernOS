@@ -1,0 +1,8 @@
+[Plymouth Theme]
+Name=qyvernOS
+Description=qyvernOS Obsidian Ember boot splash
+ModuleName=script
+
+[script]
+ImageDir=/usr/share/plymouth/themes/qyvernos
+ScriptFile=/usr/share/plymouth/themes/qyvernos/qyvernos.script

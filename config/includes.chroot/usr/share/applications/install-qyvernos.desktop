@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=Install qyvernOS
+GenericName=System Installer
+Comment=Install qyvernOS to your hard drive
+Exec=pkexec calamares
+Icon=/usr/share/icons/qyvernos/qyvernos-logo-128.png
+Terminal=false
+Categories=System;Settings;
+StartupNotify=true

@@ -1,0 +1,82 @@
+#!/usr/bin/env bash
+# qyvernOS — desktop hook:
+#   - SDDM uses our qyvernos theme; auto-logs ubuntu into wayfire.
+#   - Plymouth uses our qyvernos boot splash.
+#   - Plymouth logo/dot assets are linked from our installed icons.
+set -e
+
+echo "[hook] Configuring SDDM (theme=qyvernos) + Plymouth (theme=qyvernos)..."
+
+# 1. SDDM as default DM
+systemctl set-default graphical.target
+systemctl enable sddm.service 2>/dev/null || true
+echo "/usr/bin/sddm" > /etc/X11/default-display-manager
+
+# 2. wayfire session entry (some packages already ship one; ensure it's there)
+if [[ ! -f /usr/share/wayland-sessions/wayfire.desktop ]]; then
+  mkdir -p /usr/share/wayland-sessions
+  cat > /usr/share/wayland-sessions/wayfire.desktop <<'EOF'
+[Desktop Entry]
+Name=qyvernOS (Wayfire)
+Comment=qyvernOS — Wayfire Wayland session
+Exec=wayfire
+Type=Application
+EOF
+fi
+
+# 3. SDDM autologin + custom theme
+mkdir -p /etc/sddm.conf.d
+cat > /etc/sddm.conf.d/10-qyvernos.conf <<'EOF'
+[Autologin]
+User=ubuntu
+Session=wayfire.desktop
+Relogin=false
+
+[General]
+Numlock=on
+InputMethod=
+
+[Theme]
+Current=qyvernos
+CursorTheme=Adwaita
+Font=JetBrains Mono
+EOF
+
+# 4. Plymouth: provide logo + dot images, then set our theme as default.
+PLY=/usr/share/plymouth/themes/qyvernos
+mkdir -p "$PLY"
+
+# Logo asset (must exist — provided via includes.chroot)
+if [[ -f /usr/share/icons/qyvernos/qyvernos-logo-256.png ]]; then
+  install -m 0644 /usr/share/icons/qyvernos/qyvernos-logo-256.png "$PLY/logo.png"
+fi
+
+# Generate a tiny amber dot (12x12 PNG) for the progress indicator.
+python3 - <<'PY'
+try:
+    from PIL import Image, ImageDraw
+    s = 12
+    img = Image.new("RGBA", (s, s), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    d.ellipse([0, 0, s-1, s-1], fill=(255, 158, 59, 255))
+    img.save("/usr/share/plymouth/themes/qyvernos/dot.png")
+except Exception as e:
+    print(f"[hook] dot.png generation skipped: {e}")
+PY
+
+if [[ -x /usr/sbin/plymouth-set-default-theme ]] || \
+   [[ -x /usr/bin/plymouth-set-default-theme ]]; then
+  plymouth-set-default-theme -R qyvernos || \
+    update-alternatives --set default.plymouth \
+      /usr/share/plymouth/themes/qyvernos/qyvernos.plymouth || true
+fi
+
+# Ensure the plymouth kernel cmdline option is present (grub config).
+if [[ -f /etc/default/grub ]]; then
+  if ! grep -q 'splash' /etc/default/grub; then
+    sed -i 's|^GRUB_CMDLINE_LINUX_DEFAULT=.*|GRUB_CMDLINE_LINUX_DEFAULT="quiet splash"|' \
+      /etc/default/grub
+  fi
+fi
+
+echo "[hook] Desktop / SDDM / Plymouth configured."
